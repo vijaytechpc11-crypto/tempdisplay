@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>Points Management</h2>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>KW</th>
+                    <th>Site Visit</th>
+                    <th>HR Submitter</th>
+                    <th>Document</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in points %}
+                <tr>
+                    <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ p.employee.name }}</td>
+                    <td>{{ p.kw }}</td>
+                    <td>{{ p.site_visit }}</td>
+                    <td>{{ p.created_by.name if p.created_by else 'Unknown' }}</td>
+                    <td>
+                        {% if p.document_path %}
+                        <a href="{{ url_for('static', filename=p.document_path) }}" target="_blank"
+                            style="color: var(--primary); text-decoration: underline;">View File</a>
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.status == 'approved' %}
+                        <span style="color: green; font-weight: bold;">Approved</span>
+                        {% elif p.status == 'rejected' %}
+                        <span style="color: red; font-weight: bold;">Rejected</span>
+                        {% else %}
+                        <span style="color: orange; font-weight: bold;">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.status == 'pending' %}
+                        <form method="POST" style="display: flex; gap: 0.5rem;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="point_id" value="{{ p.id }}">
+
+                            <button type="submit" name="action" value="approve" class="btn"
+                                style="background: #22c55e; color: white; padding: 0.25rem 0.5rem; font-size: 0.8em; min-width: auto;">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                            <button type="submit" name="action" value="reject" class="btn"
+                                style="background: #ef4444; color: white; padding: 0.25rem 0.5rem; font-size: 0.8em; min-width: auto;">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <span style="color: var(--text-secondary); font-size: 0.9em;">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2rem;">No points
+                        requests found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>Point Add</h2>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>KW Capacity</th>
+                    <th>Site Visit</th>
+                    <th>Calculated Points</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in points %}
+                <tr>
+                    <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        <div style="font-weight: 500;">{{ p.employee.name }}</div>
+                        <div style="font-size: 0.85em; color: var(--text-secondary);">{{ p.employee.designation }}</div>
+                    </td>
+                    <td>{{ p.kw }} kW</td>
+                    <td>{{ p.site_visit }}</td>
+                    <td>
+                        <span style="font-weight: bold; color: var(--accent-primary); font-size: 1.1em;">
+                            {{ p.calculated_display|int }}
+                        </span>
+                    </td>
+                    <td>
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC;">
+                            APPROVED
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.9em;" disabled
+                            title="Feature coming soon">
+                            <i class="fa-solid fa-plus" style="margin-right: 0.5rem;"></i> Add Points
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 3rem;">
+                        <i class="fa-regular fa-folder-open"
+                            style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
+                        <p>No approved permissions found.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

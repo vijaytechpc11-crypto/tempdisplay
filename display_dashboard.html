@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard - WinMin Solar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-light: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            /* Dynamic Background Transition */
+            background: var(--bg-dynamic, #ffffff);
+            color: var(--text-dark);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            transition: background 1.5s ease-in-out;
+        }
+
+        /* Ambient Colored Orbs Background (Optional, adds depth) */
+        body::before,
+        body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            transition: all 1.5s ease-in-out;
+        }
+
+        /* Top Right Orb */
+        body::before {
+            width: 60vw;
+            height: 60vw;
+            top: -20%;
+            right: -20%;
+            background: var(--orb-1, rgba(200, 200, 200, 0.1));
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        /* Bottom Left Orb */
+        body::after {
+            width: 50vw;
+            height: 50vw;
+            bottom: -20%;
+            left: -20%;
+            background: var(--orb-2, rgba(200, 200, 200, 0.1));
+            animation: float 15s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes float {
+            from {
+                transform: translate(0, 0);
+            }
+
+            to {
+                transform: translate(30px, -30px);
+            }
+        }
+
+        .spotlight-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        .winner-card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            text-align: center;
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            transform: scale(0.95);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .winner-card.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Avatar - Large & Floating */
+        .avatar-wrapper {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto 3rem;
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -10px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, transparent, var(--theme-color), transparent);
+            animation: spin 3s linear infinite;
+            filter: blur(12px);
+            opacity: 0.8;
+        }
+
+        /* Glow behind avatar for extra separation */
+        .avatar-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: var(--theme-color);
+            opacity: 0.2;
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 6rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            object-fit: cover;
+            border: 5px solid #ffffff;
+            /* Clean white border looks premium */
+        }
+
+        /* Rank Badge */
+        .rank-badge {
+            display: inline-block;
+            background: var(--theme-gradient);
+            color: var(--text-dark);
+            padding: 0.8rem 3rem;
+            border-radius: 100px;
+            font-weight: 800;
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 25px var(--shadow-color);
+            margin-bottom: 2rem;
+            position: relative;
+            top: -20px;
+        }
+
+        /* Typography */
+        .award-title {
+            color: var(--title-color);
+            font-size: 1.5rem;
+            letter-spacing: 0.4rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            font-weight: 800;
+        }
+
+        .winner-name {
+            font-size: 7.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            /* Gradient Text */
+            background: var(--text-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            /* Drop shadow for lift off light bg */
+            filter: drop-shadow(0 4px 0px rgba(0, 0, 0, 0.05));
+            line-height: 1.1;
+        }
+
+        .winner-points-container {
+            margin-top: 1rem;
+        }
+
+        .winner-points {
+            font-size: 5.5rem;
+            font-weight: 800;
+            color: var(--theme-color);
+            line-height: 1;
+            /* Outline aesthetic or plain clean block */
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
+        }
+
+        .points-label {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        /* === LIGHT & COLORFUL THEMES === */
+
+        /* 1. DIAMOND THEME */
+        .theme-diamond {
+            /* Backgrounds */
+            --bg-dynamic: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            --orb-1: #38bdf8;
+            /* Light Blue */
+            --orb-2: #818cf8;
+            /* Indigo */
+
+            /* Elements */
+            --theme-color: #0284c7;
+            /* Strong Blue */
+            --theme-gradient: linear-gradient(90deg, #bae6fd 0%, #7dd3fc 100%);
+            --title-color: #0369a1;
+
+            /* Text */
+            --text-gradient: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            --shadow-color: rgba(56, 189, 248, 0.4);
+        }
+
+        /* 2. GOLD THEME */
+        .theme-gold {
+            /* Backgrounds */
+            --bg-dynamic: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            --orb-1: #fbbf24;
+            /* Amber */
+            --orb-2: #fcd34d;
+            /* Yellow */
+
+            /* Elements */
+            --theme-color: #d97706;
+            /* Dark Amber */
+            --theme-gradient: linear-gradient(90deg, #fde68a 0%, #fcd34d 100%);
+            --title-color: #b45309;
+
+            /* Text */
+            --text-gradient: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            --shadow-color: rgba(251, 191, 36, 0.4);
+        }
+
+        /* 3. SILVER THEME */
+        .theme-silver {
+            /* Backgrounds */
+            --bg-dynamic: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --orb-1: #cbd5e1;
+            /* Slate */
+            --orb-2: #94a3b8;
+            /* Gray */
+
+            /* Elements */
+            --theme-color: #475569;
+            /* Slate 600 */
+            --theme-gradient: linear-gradient(90deg, #e2e8f0 0%, #cbd5e1 100%);
+            --title-color: #64748b;
+
+            /* Text */
+            --text-gradient: linear-gradient(135deg, #475569 0%, #334155 100%);
+            --shadow-color: rgba(148, 163, 184, 0.4);
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="spotlight-container">
+        <!-- Main Content Wrapper -->
+        <div id="main-content" class="winner-card">
+
+            <!-- Floating Badge Top -->
+            <div id="rank-badge" class="rank-badge">#1</div>
+
+            <!-- Avatar -->
+            <div class="avatar-wrapper">
+                <div class="avatar-ring"></div>
+                <div id="avatar-initial" class="avatar-circle">V</div>
+                <img id="avatar-img" src="" alt="Winner" class="avatar-circle" style="display: none;">
+            </div>
+
+            <!-- Text Content -->
+            <div id="award-title" class="award-title">Top Performance</div>
+            <div id="winner-name" class="winner-name">Vijay Kumar</div>
+
+            <!-- Points -->
+            <div class="winner-points-container">
+                <div id="winner-points" class="winner-points">1,250 pts</div>
+                <div class="points-label">Total Points</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Data populated from Backend initially
+        let winners = [
+            {% for emp in top_employees[: 3] %}
+        {
+            rank: "{{ loop.index }}",
+                theme: "{% if loop.index == 1 %}theme-diamond{% elif loop.index == 2 %}theme-gold{% else %}theme-silver{% endif %}",
+                    badgeText: "{% if loop.index == 1 %}1st Place{% elif loop.index == 2 %}2nd Place{% else %}3rd Place{% endif %}",
+                        title: "{% if loop.index == 1 %}Diamond Achiever{% elif loop.index == 2 %}Gold Achiever{% else %}Silver Achiever{% endif %}",
+                            name: "{{ emp.name|upper }}",
+                                initial: "{{ emp.name[0]|upper }}",
+                                    photo_url: "{% if emp.profile_photo %}{{ url_for('static', filename=emp.profile_photo) }}{% endif %}",
+                                        points: "{{ emp.total_points|int }} pts"
+        },
+        {% endfor %}
+        ];
+
+        let index = 0;
+        const body = document.body;
+        const mainContent = document.getElementById('main-content');
+        const badge = document.getElementById('rank-badge');
+        const initial = document.getElementById('avatar-initial');
+        const img = document.getElementById('avatar-img');
+        const awardTitle = document.getElementById('award-title');
+        const nameDisplay = document.getElementById('winner-name');
+        const pointsDisplay = document.getElementById('winner-points');
+
+        function updateDisplay() {
+            if (!winners || winners.length === 0) return;
+
+            // Fade Out
+            mainContent.classList.remove('active');
+
+            setTimeout(() => {
+                if (index >= winners.length) index = 0;
+                const w = winners[index];
+
+                // Update Theme (Mainly setting variables on content, but we need body bg shift too)
+                // We apply the theme class to the CONTENT wrapper to set vars,
+                // BUT we also need to manually trigger body style updates or 
+                // just move the theme class to BODY. Moving to BODY is cleaner for global variables.
+
+                // Let's reset all specific classes on body and add the active one
+                body.className = w.theme;
+                // We also keep the card transparent, but variables will cascade from body.
+
+                // Content Update
+                badge.innerText = w.badgeText;
+                awardTitle.innerText = w.title;
+                nameDisplay.innerText = w.name;
+                pointsDisplay.innerText = w.points;
+
+                // Avatar
+                if (w.photo_url && w.photo_url.trim() !== "") {
+                    initial.style.display = 'none';
+                    img.src = w.photo_url;
+                    img.style.display = 'flex';
+                } else {
+                    img.style.display = 'none';
+                    initial.style.display = 'flex';
+                    initial.innerText = w.initial;
+                }
+
+                index = (index + 1) % winners.length;
+
+                // Fade In
+                mainContent.classList.add('active');
+            }, 800);
+        }
+
+        async function fetchData() {
+            try {
+                const response = await fetch('/api/display-data');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.winners && data.winners.length > 0) {
+                        winners = data.winners;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching live data:', error);
+            }
+        }
+
+        if (winners.length > 0) {
+            updateDisplay();
+            setInterval(updateDisplay, 8000);
+        }
+        setInterval(fetchData, 10000);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>Points Permission</h2>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div
+        style="background: #FFFFFF; padding: 2rem; border-radius: 16px; border: 1px solid var(--glass-border); max-width: 600px; margin: 0 auto; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label
+                    style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary);">Select
+                    Employee</label>
+                <select name="employee_id" required
+                    style="width: 100%; padding: 0.75rem; border: 1px solid #E2E8F0; border-radius: 8px;">
+                    <option value="" disabled selected>-- Choose Employee --</option>
+                    {% for emp in employees %}
+                    <option value="{{ emp.id }}">{{ emp.name }} ({{ emp.designation }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary);">KW
+                        Capacity</label>
+                    <input type="number" step="0.1" name="kw" placeholder="e.g. 5.5" required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #E2E8F0; border-radius: 8px;">
+                </div>
+                <div class="form-group">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary);">Site
+                        Visit</label>
+                    <input type="text" name="site_visit" placeholder="e.g. Visit Count or Location" required
+                        style="width: 100%; padding: 0.75rem; border: 1px solid #E2E8F0; border-radius: 8px;">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text-primary);">
+                    Upload Signed Document <span
+                        style="font-weight: normal; font-size: 0.85em; color: var(--text-secondary);">(PDF, JPEG)</span>
+                </label>
+                <div style="border: 2px dashed #CBD5E1; padding: 1.5rem; text-align: center; border-radius: 8px; cursor: pointer; position: relative; background: #F8FAFC;"
+                    onclick="document.getElementById('file-upload').click()">
+                    <i class="fa-solid fa-cloud-arrow-up"
+                        style="font-size: 2rem; color: var(--accent-secondary); margin-bottom: 0.5rem;"></i>
+                    <p style="margin: 0; color: var(--text-secondary);">Click to upload file</p>
+                    <input type="file" name="document" id="file-upload" accept=".pdf, .jpg, .jpeg" required
+                        style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                </div>
+                <p id="file-name"
+                    style="margin-top: 0.5rem; font-size: 0.9em; color: var(--primary); text-align: center;"></p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                Submit Points Record
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('file-upload').addEventListener('change', function (e) {
+            if (e.target.files && e.target.files[0]) {
+                document.getElementById('file-name').textContent = 'Selected: ' + e.target.files[0].name;
+            }
+        });
+    </script>
+</div>
+{% endblock %}

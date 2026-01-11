@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>User Management</h2>
+        <span
+            style="font-size: 0.9rem; color: #FFFFFF; background: var(--accent-secondary); padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600;">Admin
+            Access</span>
+    </div>
+
+    <div
+        style="background: #FFFFFF; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; border: 1px solid var(--glass-border); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+        <h3 style="margin-bottom: 1.5rem; color: var(--accent-primary);">Create New User</h3>
+        <form method="POST" action="{{ url_for('main.admin_users') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="action" value="create">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" required placeholder="Login ID">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" required placeholder="Employee Name">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="text" name="password" required placeholder="Initial Password">
+                </div>
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="text" name="mobile" placeholder="+91...">
+                </div>
+                <div class="form-group">
+                    <label>Designation</label>
+                    <input type="text" name="designation" required placeholder="Job Title">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role" required>
+                        <option value="employee">Employee</option>
+                        <option value="admin">Admin</option>
+                        <option value="hr">HR</option>
+                        <option value="display">Display</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Profile Photo</label>
+                    <input type="file" name="profile_photo" accept="image/*">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Create User Account
+            </button>
+        </form>
+    </div>
+
+    <h3 style="margin-bottom: 1rem;">Directory</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Photo</th>
+                    <th>Username</th>
+                    <th>Name</th>
+                    <th>Role</th>
+                    <th>Designation</th>
+                    <th>Mobile</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        {% if u.profile_photo %}
+                        <img src="{{ url_for('static', filename=u.profile_photo) }}" alt="Profile"
+                            style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        {% else %}
+                        <div
+                            style="width: 40px; height: 40px; border-radius: 50%; background: #e2e8f0; color: #64748b; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                            {{ u.name[0]|upper }}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td style="font-family: monospace; color: var(--accent-secondary);">{{ u.username }}</td>
+                    <td>{{ u.name }}</td>
+                    <td>
+                        {% if u.role == 'admin' %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #E0F2FE; color: #0284C7; border: 1px solid #7DD3FC;">
+                            ADMIN
+                        </span>
+                        {% elif u.role == 'hr' %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #FCD34D; color: #B45309; border: 1px solid #F6E05E;">
+                            HR
+                        </span>
+                        {% elif u.role == 'display' %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #C4B5FD; color: #5B21B6; border: 1px solid #A78BFA;">
+                            DISPLAY
+                        </span>
+                        {% else %}
+                        <span
+                            style="padding: 4px 12px; border-radius: 20px; font-size: 0.75em; font-weight: 700; letter-spacing: 0.05em; background: #F1F5F9; color: #64748B; border: 1px solid #CBD5E1;">
+                            EMPLOYEE
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.designation }}</td>
+                    <td>{{ u.mobile if u.mobile else '-' }}</td>
+                    <td>
+                        <button
+                            onclick="openEditModal('{{ u.id }}', '{{ u.username }}', '{{ u.name }}', '{{ u.mobile }}', '{{ u.designation }}', '{{ u.role }}')"
+                            style="background: none; border: none; cursor: pointer; color: #3b82f6; font-size: 0.9em; padding: 4px 8px; margin-right: 5px; border-radius: 4px; border: 1px solid rgba(59, 130, 246, 0.4); transition: all 0.3s;"
+                            title="Edit User">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+
+                        {% if u.id != current_user.id %}
+                        <form method="POST" action="{{ url_for('main.admin_users') }}"
+                            onsubmit="return confirm('Are you sure you want to delete user {{ u.name }}?');"
+                            style="display:inline;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="user_id" value="{{ u.id }}">
+                            <button type="submit"
+                                style="background: none; border: none; cursor: pointer; color: #ef4444; font-size: 0.9em; padding: 4px 8px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.4); transition: all 0.3s;"
+                                title="Delete User">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editUserModal"
+    style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+    <div
+        style="background: white; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; position: relative;">
+        <h3 style="margin-bottom: 1.5rem; color: var(--accent-primary);">Edit User</h3>
+        <button onclick="closeEditModal()"
+            style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+
+        <form method="POST" action="{{ url_for('main.admin_users') }}" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="user_id" id="edit_user_id">
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <!-- Read Only Username -->
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="edit_username" disabled style="background: #f1f5f9; cursor: not-allowed;">
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="name" id="edit_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Mobile</label>
+                    <input type="text" name="mobile" id="edit_mobile">
+                </div>
+
+                <div class="form-group">
+                    <label>Designation</label>
+                    <input type="text" name="designation" id="edit_designation" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role" id="edit_role" required>
+                        <option value="employee">Employee</option>
+                        <option value="admin">Admin</option>
+                        <option value="hr">HR</option>
+                        <option value="display">Display</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Update Photo (Leave empty to keep current)</label>
+                    <input type="file" name="profile_photo" accept="image/*">
+                </div>
+
+                <!-- Optional Password Reset -->
+                <div class="form-group">
+                    <label>Reset Password (Leave empty to keep current)</label>
+                    <input type="text" name="password" placeholder="New Password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEditModal(id, username, name, mobile, designation, role) {
+        document.getElementById('edit_user_id').value = id;
+        document.getElementById('edit_username').value = username;
+        document.getElementById('edit_name').value = name;
+        document.getElementById('edit_mobile').value = (mobile && mobile !== 'None') ? mobile : '';
+        document.getElementById('edit_designation').value = designation;
+        document.getElementById('edit_role').value = role;
+
+        const modal = document.getElementById('editUserModal');
+        modal.style.display = 'flex';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editUserModal').style.display = 'none';
+    }
+
+    // Close on click outside
+    window.onclick = function (event) {
+        const modal = document.getElementById('editUserModal');
+        if (event.target == modal) {
+            closeEditModal();
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2 style="margin:0;">
+            {% if current_user.role == 'admin' %}
+            Admin Dashboard
+            {% elif current_user.role == 'hr' %}
+            HR Dashboard
+            {% else %}
+            Dashboard
+            {% endif %}
+        </h2>
+        <span
+            style="font-size: 0.9rem; color: var(--primary); background: #FAF5FF; padding: 0.5rem 1rem; border-radius: 20px;">
+            {% if current_user.role == 'admin' %}
+            Administrator
+            {% elif current_user.role == 'hr' %}
+            HR Portal
+            {% else %}
+            Employee Portal
+            {% endif %}
+        </span>
+    </div>
+
+    <div class="grid-2">
+        <div class="card" style="height: 100%;">
+            <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Quick Actions</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Common tasks and management tools</p>
+
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                <a href="{{ url_for('main.calculate') }}" class="btn btn-primary"
+                    style="text-align: center; justify-content: center;">
+                    <span style="font-size: 1.2em; margin-right: 0.5rem;"><i class="fa-solid fa-bolt"></i></span> Start
+                    New Calculation
+                </a>
+
+                {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('main.admin_users') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-users" style="margin-right: 0.5rem;"></i> Manage Users
+                </a>
+                <a href="{{ url_for('main.admin_app_mgmt') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-gear" style="margin-right: 0.5rem;"></i> App Management
+                </a>
+                <a href="{{ url_for('main.admin_activity') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-file-invoice" style="margin-right: 0.5rem;"></i> Activity Logs
+                </a>
+                <a href="{{ url_for('main.admin_points') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-star" style="margin-right: 0.5rem;"></i> Points
+                </a>
+                {% endif %}
+
+                {% if current_user.role == 'hr' %}
+                <a href="{{ url_for('main.hr_points_permission') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-check-double" style="margin-right: 0.5rem;"></i> Points Permission
+                </a>
+                <a href="{{ url_for('main.hr_point_add') }}" class="btn btn-secondary"
+                    style="text-align: center; justify-content: center;">
+                    <i class="fa-solid fa-plus-circle" style="margin-right: 0.5rem;"></i> Point Add
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card" style="height: 100%; background: linear-gradient(135deg, #FFFFFF 0%, #FFF3E0 100%);">
+            <h3 style="color: var(--primary); margin-bottom: 0.5rem;">
+                <span id="time-greeting">{{ greeting }}</span>, {{ current_user.name.split(' ')[0] }}!
+            </h3>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const hour = new Date().getHours();
+                    let greet = "Good Morning";
+                    if (hour >= 12 && hour < 17) {
+                        greet = "Good Afternoon";
+                    } else if (hour >= 17) {
+                        greet = "Good Evening";
+                    }
+                    document.getElementById('time-greeting').textContent = greet;
+                });
+            </script>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Here's your system overview</p>
+
+            <div>
+                <div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+                    <div
+                        style="width: 60px; height: 60px; background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 1.5rem; box-shadow: 0 5px 15px rgba(142,36,170,0.3);">
+                        {{ current_user.name[0] }}
+                    </div>
+                    <div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: var(--text-main);">{{ current_user.name
+                            }}</div>
+                        <div style="color: var(--text-secondary);">{{ current_user.designation }}</div>
+                    </div>
+                </div>
+
+                {% if current_user.role == 'admin' %}
+                {# System Online Status Removed #}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+{% endblock %}
